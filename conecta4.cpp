@@ -117,6 +117,7 @@ int main()
 
     tablero.imprimir(); 
 
+    
     while (true)
     {
         cout << "Jugador " << turno << ", elige columna (0 para salir): ";

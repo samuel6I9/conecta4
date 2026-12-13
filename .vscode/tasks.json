@@ -1,0 +1,33 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Compilar interfaz",
+            "type": "process",
+            "command": "C:/raylib/w64devkit/bin/g++.exe",
+            "args": [
+                "${workspaceFolder}/interfaz.cpp",
+                "-o",
+                "${workspaceFolder}/interfaz.exe",
+                "-I", "C:/raylib/raylib/src",
+                "-L", "C:/raylib/raylib/src",
+                "-lraylib",
+                "-lopengl32",
+                "-lgdi32",
+                "-lwinmm"
+            ],
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "Ejecutar interfaz",
+            "type": "process",
+            "command": "${workspaceFolder}/interfaz.exe",
+            "dependsOn": "Compilar interfaz",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}
