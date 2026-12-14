@@ -132,9 +132,21 @@ class Tablero
         }
 };
 
+void dibujarBotonMenu(Rectangle boton, const char* texto, Color fondo)
+{
+    const int tamanoLetra = 22;
+    int anchoTexto = MeasureText(texto, tamanoLetra);
+    int textoX = int(boton.x + (boton.width - anchoTexto) / 2);
+    int textoY = int(boton.y + (boton.height - tamanoLetra) / 2);
+
+    DrawRectangleRounded(boton, 0.30f, 8, fondo);
+    DrawText(texto, textoX, textoY, tamanoLetra, RAYWHITE);
+}
+
 int main()
 {
-    InitWindow(800, 500, "Conecta 4");
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    InitWindow(1000, 700, "Conecta 4");
     SetTargetFPS(60);
 
     Tablero tablero;
@@ -144,34 +156,62 @@ int main()
     int victoriasJugador1 = 0;
     int victoriasJugador2 = 0;
 
-    const int tableroX = 260;
-    const int tableroY = 110;
-    const int ladoCasilla = 28;
+    const int tableroY = 135;
 
     Pantalla pantallaActual = MENU;
-    Rectangle botonJugar = {50, 120, 180, 50};
-    Rectangle botonComoJugar = {50, 185, 180, 50};
+    Rectangle botonJugar = {240, 175, 320, 46};
+    Rectangle botonComoJugar = {240, 287, 320, 46};
     Rectangle botonVolver = {50, 120, 180, 50};
-    Rectangle botonReiniciar = {50, 250, 180, 50};
-    Rectangle botonSalir = {50, 315, 180, 50};
+    Rectangle botonReiniciar = {230, 440, 160, 42};
+    Rectangle botonSalir = {240, 343, 320, 46};
 
     int filasElegidas = 6;
     int columnasElegidas = 7;
 
-    Rectangle botonTamano = {50, 250, 260, 50};
+    Rectangle botonTamano = {240, 231, 320, 46};
 
-    Rectangle botonMenosFilas = {235, 200, 45, 45};
-    Rectangle botonMasFilas = {345, 200, 45, 45};
+    Rectangle botonMenosFilas = {245, 170, 46, 46};
+    Rectangle botonMasFilas = {509, 170, 46, 46};
 
-    Rectangle botonMenosColumnas = {235, 270, 45, 45};
-    Rectangle botonMasColumnas = {345, 270, 45, 45};
+    Rectangle botonMenosColumnas = {245, 260, 46, 46};
+    Rectangle botonMasColumnas = {509, 260, 46, 46};
 
-    Rectangle botonVolverAJugar = {270, 250, 260, 50};
-    Rectangle botonMenuPrincipal = {270, 315, 260, 50};
-
+    Rectangle botonVolverAJugar = {240, 282, 320, 46};
+    Rectangle botonMenuPrincipal = {240, 344, 320, 46};
+    Rectangle botonMenuPartida = {410, 440, 160, 42};
+    const Color grisBoton = {37, 50, 70, 255};
+    
     while (!WindowShouldClose())
     {
-        Vector2 mouse = GetMousePosition();
+        if (IsKeyPressed(KEY_F11))
+        {
+            ToggleBorderlessWindowed();
+        }
+
+        int anchoVentana = GetScreenWidth();
+        int altoVentana = GetScreenHeight();
+
+        float escalaX = anchoVentana / 800.0f;
+        float escalaY = altoVentana / 500.0f;
+
+        Camera2D vista = {};
+        vista.zoom = (escalaX < escalaY) ? escalaX : escalaY;
+        vista.offset = {
+            (anchoVentana - 800 * vista.zoom) / 2.0f,
+            (altoVentana - 500 * vista.zoom) / 2.0f
+        };
+
+        Vector2 mouse = GetScreenToWorld2D(GetMousePosition(), vista);
+
+        int ladoCasilla = 290 / filasElegidas;
+
+        if (ladoCasilla > 46)
+        {
+            ladoCasilla = 46;
+        }
+
+        int anchoTablero = columnasElegidas * ladoCasilla;
+        int tableroX = (800 - anchoTablero) / 2;
 
         Rectangle areaTablero = {
             float(tableroX),
@@ -241,10 +281,10 @@ int main()
                     }
                 }
             }
-            else if ((pantallaActual == JUEGO ||
-            pantallaActual == INSTRUCCIONES ||
-            pantallaActual == CONFIGURACION) &&
-            CheckCollisionPointRec(mouse, botonVolver))
+            else if ((pantallaActual == JUEGO &&
+            CheckCollisionPointRec(mouse, botonMenuPartida)) ||
+            ((pantallaActual == INSTRUCCIONES || pantallaActual == CONFIGURACION) &&
+            CheckCollisionPointRec(mouse, botonVolver)))
             {
                 pantallaActual = MENU;
                 victoriasJugador1=0;
@@ -285,36 +325,48 @@ int main()
 
 
         BeginDrawing();
-        ClearBackground(GRAY);
+        ClearBackground(Color{17, 24, 39, 255});
+        BeginMode2D(vista);
         if (pantallaActual == MENU)
         {
-            DrawText("Conecta 4", 50, 40, 40, DARKBLUE);
-            
-            DrawRectangleRec(botonJugar, DARKBLUE);
-            DrawText("Jugar", 65, 133, 24, RAYWHITE);
+            const Color rojoFicha = {239, 68, 68, 255};
+            const Color azulFicha = {59, 130, 246, 255};
+            const Color azulBoton = {37, 99, 235, 255};
 
-            DrawRectangleRec(botonComoJugar, DARKBLUE);
-            DrawText("Como jugar", 65, 198, 24, RAYWHITE);
+            DrawCircle(325, 65, 18, rojoFicha);
+            DrawCircle(375, 65, 18, azulFicha);
+            DrawCircle(425, 65, 18, rojoFicha);
+            DrawCircle(475, 65, 18, azulFicha);
 
-            DrawRectangleRec(botonTamano, DARKBLUE);
-            DrawText("Tamano del tablero", 65, 263, 24, RAYWHITE);
+            const char* titulo = "CONECTA 4";
+            int anchoTitulo = MeasureText(titulo, 48);
+            DrawText(titulo, (800 - anchoTitulo) / 2, 100, 48, RAYWHITE);
 
-            DrawRectangleRec(botonSalir, DARKBLUE);
-            DrawText("Salir", 65, 328, 24, RAYWHITE);
+            dibujarBotonMenu(botonJugar, "Iniciar partida", azulBoton);
+            dibujarBotonMenu(botonTamano, "Configuracion", grisBoton);
+            dibujarBotonMenu(botonComoJugar, "Como jugar", grisBoton);
+            dibujarBotonMenu(botonSalir, "Salir", grisBoton);
         }
         else if (pantallaActual == JUEGO)
         {
-            DrawText("Partida", 50, 40, 40, DARKBLUE);
-            DrawRectangleRec(botonVolver, DARKBLUE);
-            DrawText("Volver", 65, 133, 24, RAYWHITE);
-            DrawRectangleRec(botonReiniciar, DARKBLUE);
-            DrawText("Reiniciar", 65, 263, 24, RAYWHITE);
-            DrawText(TextFormat("Jugador 1: %d", victoriasJugador1), 50, 320, 20, RED);
-            DrawText(TextFormat("Jugador 2: %d", victoriasJugador2), 50, 350, 20, BLUE);
-            Color colorTurno = (turno == 1) ? RED : BLUE;
-            DrawText(TextFormat("Turno del jugador %d", turno), 50, 200, 18, colorTurno);
-        
-            DrawRectangleRec(areaTablero, GOLD);
+            DrawText("Partida", (800 - MeasureText("Partida", 32)) / 2,
+            24, 32, RAYWHITE);
+
+            DrawText(TextFormat("Jugador 1: %d", victoriasJugador1),
+                    50, 72, 20, RED);
+
+            const char* marcadorAzul = TextFormat("Jugador 2: %d", victoriasJugador2);
+            DrawText(marcadorAzul, 750 - MeasureText(marcadorAzul, 20),
+                    72, 20, SKYBLUE);
+
+            const char* textoTurno = TextFormat("Turno del jugador %d", turno);
+            Color colorTurno = (turno == 1) ? RED : SKYBLUE;
+            DrawText(textoTurno, (800 - MeasureText(textoTurno, 22)) / 2,
+                    102, 22, colorTurno);
+
+            DrawRectangleRounded(areaTablero, 0.08f, 8, GOLD);
+            dibujarBotonMenu(botonReiniciar, "Reiniciar", grisBoton);
+            dibujarBotonMenu(botonMenuPartida, "Menu", grisBoton);
 
             for (int f = 0; f < filasElegidas; f++)
             {
@@ -332,63 +384,88 @@ int main()
                     }
                     else if (ficha == 2)
                     {
-                        colorFicha = BLUE;
+                        colorFicha = SKYBLUE;
                     }
 
-                    DrawCircle(centroX, centroY, 10, colorFicha);
+                    DrawCircle(centroX, centroY, ladoCasilla * 0.36f, colorFicha);
                 }
             }
         }
         else if (pantallaActual == INSTRUCCIONES)
         {
-            DrawText("Como jugar", 50, 40, 40, DARKBLUE);
-            DrawRectangleRec(botonVolver, DARKBLUE);
-            DrawText("Volver", 65, 133, 24, RAYWHITE);
+            const char* titulo = "Como jugar";
+            int anchoTitulo = MeasureText(titulo, 36);
+            DrawText(titulo, (800 - anchoTitulo) / 2, 50, 36, RAYWHITE);
 
-            DrawText("1. Haz clic en una columna para soltar tu ficha.", 50, 205, 20, DARKBLUE);
-            DrawText("2. Los dos jugadores se alternan.", 50, 240, 20, DARKBLUE);
-            DrawText("3. Conecta cuatro fichas en linea para ganar.", 50, 275, 20, DARKBLUE);
-            DrawText("4. Si el tablero se llena sin ganador, hay empate.", 50, 310, 20, DARKBLUE);
+            dibujarBotonMenu(botonVolver, "Volver", grisBoton);
+
+            DrawText("1. Haz clic en una columna para soltar tu ficha.", 50, 205, 20, RAYWHITE);
+            DrawText("2. Los dos jugadores se alternan.", 50, 240, 20, RAYWHITE);
+            DrawText("3. Conecta cuatro fichas en horizontal, vertical o diagonal.", 50, 275, 20, RAYWHITE);
+            DrawText("4. Si el tablero se llena sin ganador, hay empate.", 50, 310, 20, RAYWHITE);
         }
         else if (pantallaActual == CONFIGURACION)
         {
-            DrawText("Tamano del tablero", 50, 40, 40, DARKBLUE);
+            const char* titulo = "Configuracion";
+            int anchoTitulo = MeasureText(titulo, 36);
+            DrawText(titulo, (800 - anchoTitulo) / 2, 50, 36, RAYWHITE);
 
-            DrawRectangleRec(botonVolver, DARKBLUE);
-            DrawText("Volver", 65, 133, 24, RAYWHITE);
+            dibujarBotonMenu(botonVolver, "Volver", grisBoton);
 
-            DrawText("Filas", 50, 210, 24, DARKBLUE);
-            DrawRectangleRec(botonMenosFilas, DARKBLUE);
-            DrawText("-", 250, 210, 24, RAYWHITE);
-            DrawText(TextFormat("%d", filasElegidas), 300, 210, 24, DARKBLUE);
-            DrawRectangleRec(botonMasFilas, DARKBLUE);
-            DrawText("+", 360, 210, 24, RAYWHITE);
+            DrawText("Filas", 240, 140, 22, RAYWHITE);
+            DrawRectangleRounded({240, 170, 320, 46}, 0.30f, 8, grisBoton);
+            dibujarBotonMenu(botonMenosFilas, "-", BLUE);
+            dibujarBotonMenu(botonMasFilas, "+", BLUE);
 
-            DrawText("Columnas", 50, 280, 24, DARKBLUE);
-            DrawRectangleRec(botonMenosColumnas, DARKBLUE);
-            DrawText("-", 250, 280, 24, RAYWHITE);
-            DrawText(TextFormat("%d", columnasElegidas), 300, 280, 24, DARKBLUE);
-            DrawRectangleRec(botonMasColumnas, DARKBLUE);
-            DrawText("+", 360, 280, 24, RAYWHITE);
+            const char* textoFilas = TextFormat("%d", filasElegidas);
+            DrawText(textoFilas, (800 - MeasureText(textoFilas, 24)) / 2,
+                    181, 24, RAYWHITE);
+
+            DrawText("Columnas", 240, 230, 22, RAYWHITE);
+            DrawRectangleRounded({240, 260, 320, 46}, 0.30f, 8, grisBoton);
+            dibujarBotonMenu(botonMenosColumnas, "-", BLUE);
+            dibujarBotonMenu(botonMasColumnas, "+", BLUE);
+
+            const char* textoColumnas = TextFormat("%d", columnasElegidas);
+            DrawText(textoColumnas, (800 - MeasureText(textoColumnas, 24)) / 2,
+                    271, 24, RAYWHITE);
         }
         else if (pantallaActual == FIN_PARTIDA)
         {
-            if (ganador == 0)
+            const char* resultado = "Empate";
+            Color colorResultado = RAYWHITE;
+
+            if (ganador != 0)
             {
-                DrawText("Empate", 340, 130, 36, DARKBLUE);
-            }
-            else
-            {
-                Color colorGanador = (ganador == 1) ? RED : BLUE;
-                DrawText(TextFormat("Gana el jugador %d", ganador), 240, 130, 36, colorGanador);
+                resultado = TextFormat("Gana el jugador %d", ganador);
+                colorResultado = (ganador == 1) ? RED : SKYBLUE;
+
+                DrawCircleLines(380, 62, 12, GOLD);
+                DrawCircleLines(420, 62, 12, GOLD);
+                DrawRectangleRounded({380, 48, 40, 34}, 0.35f, 8, GOLD);
+                DrawRectangle(397, 82, 6, 12, GOLD);
+                DrawRectangle(385, 94, 30, 5, GOLD);
+
+                for (int i = 0; i < 4; i++)
+                {
+                    int fichaX = 316 + i * 56;
+                    DrawCircle(fichaX, 190, 23, GOLD);
+                    DrawCircle(fichaX, 190, 19, colorResultado);
+                }
+
+                const char* detalle = "4 fichas consecutivas";
+                DrawText(detalle, (800 - MeasureText(detalle, 20)) / 2,
+                        230, 20, RAYWHITE);
             }
 
-            DrawRectangleRec(botonVolverAJugar, DARKBLUE);
-            DrawText("Volver a jugar", 315, 263, 24, RAYWHITE);
+            DrawText(resultado, (800 - MeasureText(resultado, 36)) / 2,
+                    116, 36, colorResultado);
 
-            DrawRectangleRec(botonMenuPrincipal, DARKBLUE);
-            DrawText("Menu principal", 315, 328, 24, RAYWHITE);
+            const Color azulBoton = {37, 99, 235, 255};
+            dibujarBotonMenu(botonVolverAJugar, "Volver a jugar", azulBoton);
+            dibujarBotonMenu(botonMenuPrincipal, "Menu principal", grisBoton);
         }
+        EndMode2D();
         EndDrawing();
     }
 
